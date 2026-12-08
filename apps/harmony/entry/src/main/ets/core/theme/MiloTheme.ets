@@ -9,6 +9,9 @@ interface ColorTokens {
   bgSoft: string;
   surface: string;
   surfaceMuted: string;
+  glass: string;
+  glassBorder: string;
+  inkSoft: string;
   border: string;
   ink: string;
   inkDim: string;
@@ -45,6 +48,9 @@ const COLORS: ColorTokens = {
   bgSoft: '#0b0b10',
   surface: '#0f0f15',
   surfaceMuted: 'rgba(255, 255, 255, 0.04)',
+  glass: 'rgba(255,255,255,0.05)',
+  glassBorder: 'rgba(255,255,255,0.10)',
+  inkSoft: '#eae6ff',
   border: 'rgba(139, 124, 246, 0.30)',
   ink: '#ffffff',
   inkDim: '#c9befc',
@@ -57,7 +63,7 @@ const COLORS: ColorTokens = {
 
 const RADIUS: RadiusTokens = {
   chip: 20,
-  card: 14,
+  card: 24,
   sticker: 20,
   dial: 16,
 };
@@ -71,7 +77,7 @@ const TYPOGRAPHY: TypographyTokens = {
 };
 
 const SPACING: SpacingTokens = {
-  edge: 16,
+  edge: 24,
   gutter: 12,
   section: 24,
 };

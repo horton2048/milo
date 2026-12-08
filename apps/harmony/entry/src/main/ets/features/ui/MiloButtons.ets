@@ -95,7 +95,7 @@ export struct MiloPrimaryButton {
 }
 
 /**
- * Web `.btn` — frosted glass pill with a top sheen and hairline border.
+ * Quiet secondary action: a flat glass capsule with a hairline border.
  */
 @Component
 export struct MiloGlassButton {
@@ -116,24 +116,6 @@ export struct MiloGlassButton {
 
   build() {
     Stack() {
-      Column()
-        .width('100%')
-        .height('100%')
-        .linearGradient({
-          angle: 180,
-          colors: [
-            ['rgba(255,255,255,0.12)', 0],
-            ['rgba(255,255,255,0.04)', 0.45],
-            ['rgba(255,255,255,0.02)', 1],
-          ],
-        })
-      Column()
-        .width('100%')
-        .height('100%')
-        .linearGradient({
-          angle: 180,
-          colors: [['rgba(255,255,255,0.16)', 0], ['rgba(255,255,255,0)', 0.42]],
-        })
       Text(this.label)
         .fontSize(15)
         .fontColor(INK)
@@ -141,9 +123,9 @@ export struct MiloGlassButton {
     }
     .width('100%')
     .height(this.heightVp)
-    .borderRadius(999)
+    .borderRadius(this.heightVp / 2)
+    .backgroundColor('rgba(255,255,255,0.07)')
     .border({ width: 1, color: 'rgba(255,255,255,0.14)' })
-    .shadow({ radius: 26, color: 'rgba(0,0,0,0.28)', offsetY: 8 })
     .opacity(this.active ? 1 : 0.48)
     .scale({ x: this.pressScale, y: this.pressScale })
     .onClick(() => {
@@ -270,11 +252,6 @@ export struct StageBackdrop {
   build() {
     Stack() {
       Column()
-        .width('100%')
-        .height('100%')
-        .linearGradient({ angle: 180, colors: [['#0b0a1e', 0], ['#06060f', 0.7]] })
-
-      Column()
         .width('130%')
         .height('42%')
         .borderRadius(999)
@@ -304,6 +281,12 @@ export struct StageBackdrop {
     }
     .width('100%')
     .height('100%')
+    // Paint behind the status and navigation bars so the stage has no seam.
+    // Only this node's own background grows into the system bar areas —
+    // children keep the safe-area size — so the gradient lives here rather
+    // than on a child layer.
+    .linearGradient({ angle: 180, colors: [['#0b0a1e', 0], ['#06060f', 0.7]] })
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
     .hitTestBehavior(HitTestMode.Transparent)
   }
 }

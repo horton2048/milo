@@ -1,5 +1,6 @@
-import { MILO_COLORS } from '../../core/theme/MiloTheme';
-import { MiloBackNode, MiloPrimaryButton } from '../ui/MiloButtons';
+import { MILO_COLORS, MILO_SPACING } from '../../core/theme/MiloTheme';
+import { MiloPrimaryButton } from '../ui/MiloButtons';
+import { MiloScreenTitle, MiloTopBar } from '../ui/MiloChrome';
 import { Haptics } from '../../core/system/Haptics';
 
 const PRESETS: string[] = [
@@ -16,9 +17,9 @@ const PRESETS: string[] = [
 ];
 
 /**
- * Time picker for the "past" branch, styled after Web `PastTime.tsx`:
- * pill chips (radius 999) with the violet glow on-state, a glass text
- * input and the gradient primary action.
+ * Time picker for the "past" branch: a left-aligned wrap of preset chips,
+ * a free-text field for anything the presets miss, and the primary action
+ * pinned below the scrolling content.
  */
 @Component
 export struct PastTimeScreen {
@@ -39,76 +40,67 @@ export struct PastTimeScreen {
 
   build() {
     Column() {
-      Row() {
-        MiloBackNode({
-          onTap: () => this.onBack(),
-        })
-      }
-      .width('100%')
-      .padding({ left: 20, top: 16, bottom: 8 })
+      MiloTopBar({ onBack: () => this.onBack() })
 
-      Column() {
-        Text('那是什么时候的事？')
-          .fontSize(24)
-          .fontFamily('serif')
-          .fontWeight(FontWeight.Medium)
-          .fontColor(MILO_COLORS.ink)
-        Text('大概的时间就好')
-          .fontSize(13)
-          .lineHeight(23.4)
-          .fontColor(MILO_COLORS.inkHint)
-          .margin({ top: 12 })
-      }
-      .width('100%')
-      .alignItems(HorizontalAlign.Center)
-      .margin({ top: 24, bottom: 30 })
+      Scroll() {
+        Column() {
+          MiloScreenTitle({ title: '那是什么时候的事？', subtitle: '大概的时间就好，不必精确' })
 
-      Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.Center }) {
-        ForEach(PRESETS, (preset: string) => {
-          Text(preset)
-            .fontSize(13.5)
-            .padding({ left: 18, right: 18, top: 9, bottom: 9 })
-            .margin({ right: 8, bottom: 10 })
-            .borderRadius(999)
-            .fontColor(this.isOn(preset) ? '#eae6ff' : 'rgba(234,230,255,0.72)')
-            .backgroundColor(
-              this.isOn(preset) ? 'rgba(139,124,246,0.22)' : 'rgba(255,255,255,0.05)',
-            )
-            .border({
-              width: 1,
-              color: this.isOn(preset) ? 'rgba(139,124,246,0.8)' : 'rgba(255,255,255,0.10)',
+          Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.Start }) {
+            ForEach(PRESETS, (preset: string) => {
+              Text(preset)
+                .fontSize(14)
+                .height(40)
+                .padding({ left: 18, right: 18 })
+                .margin({ right: 10, bottom: 10 })
+                .borderRadius(20)
+                .fontColor(this.isOn(preset) ? MILO_COLORS.inkSoft : 'rgba(234,230,255,0.72)')
+                .backgroundColor(this.isOn(preset) ? 'rgba(139,124,246,0.22)' : MILO_COLORS.glass)
+                .border({
+                  width: 1,
+                  color: this.isOn(preset) ? 'rgba(139,124,246,0.8)' : MILO_COLORS.glassBorder,
+                })
+                .onClick(() => {
+                  this.haptics.selection();
+                  this.picked = preset;
+                  this.custom = '';
+                })
+            }, (preset: string) => preset)
+          }
+          .width('100%')
+          .padding({ left: MILO_SPACING.edge, right: MILO_SPACING.edge - 10 })
+
+          Text('或者，用你自己的说法')
+            .fontSize(13)
+            .fontColor(MILO_COLORS.inkHint)
+            .width('100%')
+            .padding({ left: MILO_SPACING.edge, right: MILO_SPACING.edge })
+            .margin({ top: 18, bottom: 10 })
+
+          TextInput({ placeholder: '比如，高三的雨季', text: this.custom })
+            .onChange((value: string) => {
+              this.custom = value;
             })
-            .shadow(this.isOn(preset) ? { radius: 18, color: 'rgba(139,124,246,0.35)' } : {
-              radius: 0,
-              color: 'rgba(0,0,0,0)',
-            })
-            .onClick(() => {
-              this.haptics.selection();
-              this.picked = preset;
-              this.custom = '';
-            })
-        }, (preset: string) => preset)
+            .height(52)
+            .padding({ left: 18, right: 18 })
+            .margin({ left: MILO_SPACING.edge, right: MILO_SPACING.edge })
+            .borderRadius(26)
+            .backgroundColor(MILO_COLORS.glass)
+            .border({ width: 1, color: MILO_COLORS.glassBorder })
+            .fontColor(MILO_COLORS.ink)
+            .fontSize(15)
+            .placeholderColor('rgba(234,230,255,0.45)')
+            .placeholderFont({ size: 14 })
+            .caretColor(MILO_COLORS.inkDim)
+        }
+        .width('100%')
+        .padding({ bottom: 16 })
       }
+      .layoutWeight(1)
       .width('100%')
-      .padding({ left: 28, right: 28 })
-      .margin({ bottom: 26 })
-
-      TextInput({ placeholder: '比如，高三的雨季', text: this.custom })
-        .onChange((value: string) => {
-          this.custom = value;
-        })
-        .width('82%')
-        .height(48)
-        .padding({ left: 18, right: 18 })
-        .borderRadius(999)
-        .backgroundColor('rgba(255,255,255,0.05)')
-        .border({ width: 1, color: 'rgba(255,255,255,0.10)' })
-        .fontColor(MILO_COLORS.ink)
-        .fontSize(14)
-        .placeholderColor('rgba(234,230,255,0.45)')
-        .placeholderFont({ size: 13 })
-
-      Blank()
+      .align(Alignment.Top)
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.Spring)
 
       MiloPrimaryButton({
         label: '回到那时',
@@ -120,7 +112,7 @@ export struct PastTimeScreen {
           }
         },
       })
-        .margin({ left: 24, right: 24, bottom: 28 })
+        .margin({ left: MILO_SPACING.edge, right: MILO_SPACING.edge, top: 8, bottom: 28 })
     }
     .width('100%')
     .height('100%')

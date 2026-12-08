@@ -1,6 +1,6 @@
 import { buffer } from '@kit.ArkTS';
 import { MILO_COLORS } from '../../core/theme/MiloTheme';
-import { MiloBackNode } from '../ui/MiloButtons';
+import { MiloTopBar } from '../ui/MiloChrome';
 
 @Component
 export struct LegalDocumentScreen {
@@ -19,12 +19,8 @@ export struct LegalDocumentScreen {
   }
 
   build() {
-    Column({ space: 16 }) {
-      Row() {
-        MiloBackNode({ onTap: () => this.onBack() })
-        Text(this.document === 'terms' ? '用户协议' : '隐私政策')
-          .fontSize(22).fontColor(MILO_COLORS.ink).margin({ left: 16 })
-      }.width('100%')
+    Column({ space: 8 }) {
+      MiloTopBar({ title: this.document === 'terms' ? '用户协议' : '隐私政策', onBack: () => this.onBack() })
       Scroll() {
         Column({ space: 16 }) {
           Text(this.content).fontSize(15).lineHeight(26).fontColor(MILO_COLORS.inkDim)
@@ -36,6 +32,7 @@ export struct LegalDocumentScreen {
           }
         }.width('100%').padding({ bottom: 24 }).alignItems(HorizontalAlign.Start)
       }.layoutWeight(1).width('100%').scrollBar(BarState.Auto).align(Alignment.TopStart)
-    }.width('100%').height('100%').padding({ left: 24, right: 24, top: 20, bottom: 24 })
+        .padding({ left: 24, right: 24 })
+    }.width('100%').height('100%').padding({ bottom: 24 })
   }
 }

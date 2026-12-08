@@ -293,8 +293,11 @@ export struct ChatScreen {
           .width(48)
           .textAlign(TextAlign.End)
       }
-      .width('100%')
+      // Sit on the same 20vp header grid as MiloTopBar: the screen pads 24vp,
+      // so the row grows 4vp past each edge.
+      .width('calc(100% + 8vp)')
       .padding({ bottom: 14 })
+      .margin({ left: -4, right: -4, top: -7 })
 
       if (AI_AVAILABLE) {
         Row({ space: 10 }) {
@@ -451,6 +454,7 @@ export struct ChatScreen {
           .width(44)
           .height(44)
           .borderRadius(22)
+          .clip(true)
           .border({ width: 1, color: this.canSend() ? 'rgba(255,255,255,0)' : GLASS_BORDER })
           .shadow(this.canSend() ? { radius: 20, color: 'rgba(139,124,246,0.45)', offsetY: 4 } : {
             radius: 0,
