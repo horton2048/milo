@@ -1,5 +1,6 @@
 import { AuthController } from './AuthController';
-import { MiloBackNode, MiloPrimaryButton, MiloBackLink } from '../ui/MiloButtons';
+import { MiloGlassButton, MiloPrimaryButton, MiloBackLink } from '../ui/MiloButtons';
+import { MiloTopBar } from '../ui/MiloChrome';
 import { MILO_COLORS } from '../../core/theme/MiloTheme';
 import { MoodPlanet } from '../mood/MoodPlanet';
 import { PersonalFiles } from '../../core/system/PersonalFiles';
@@ -192,11 +193,9 @@ export struct AccountScreen {
     if (this.legalDocument.length > 0) {
       LegalDocumentScreen({ document: this.legalDocument, onBack: () => { this.legalDocument = ''; } })
     } else {
-    Column({ space: 16 }) {
-      Row() {
-        MiloBackNode({ onTap: () => this.onBack() }).enabled(!this.deletionPending)
-        Text('我的').fontSize(22).fontColor(MILO_COLORS.ink).margin({ left: 16 })
-      }.width('100%')
+    Column() {
+      MiloTopBar({ title: '我的', onBack: () => { if (!this.deletionPending) this.onBack(); } })
+      Column({ space: 16 }) {
       Scroll() {
         Column({ space: 20 }) {
           if (this.deletionPending) {
@@ -273,16 +272,16 @@ export struct AccountScreen {
                 MiloPrimaryButton({ label: this.busy ? '请稍候…' : '保存新密码', active: !this.busy, onTap: () => { void this.changePassword(); } })
               }.padding({ top: 12 })
             }
-          }.width('100%').alignItems(HorizontalAlign.Start).padding(18).borderRadius(16)
-            .backgroundColor('rgba(255,255,255,0.05)')
+          }.width('100%').alignItems(HorizontalAlign.Start).padding(20).borderRadius(24)
+            .backgroundColor(MILO_COLORS.glass).border({ width: 1, color: MILO_COLORS.glassBorder })
 
           if (AI_AVAILABLE) {
             Column({ space: 10 }) {
               Text('AI 与会员').fontSize(13).fontColor('#b9aefc')
               Text('连接自己的大模型，或了解 MILO 星球会员。').fontSize(13).fontColor(MILO_COLORS.inkDim)
               MiloBackLink({ label: 'AI 设置与月订阅方案  ›', onTap: () => this.onAiSettings() }).enabled(!this.busy)
-            }.width('100%').alignItems(HorizontalAlign.Start).padding(18).borderRadius(16)
-              .backgroundColor('rgba(255,255,255,0.05)')
+            }.width('100%').alignItems(HorizontalAlign.Start).padding(20).borderRadius(24)
+              .backgroundColor(MILO_COLORS.glass).border({ width: 1, color: MILO_COLORS.glassBorder })
           }
 
           Column({ space: 10 }) {
@@ -295,8 +294,8 @@ export struct AccountScreen {
               .fontSize(13).lineHeight(22).fontColor(MILO_COLORS.inkDim)
             Text('注销账号会同时删除本机日记与草稿，请提前保存想留下的回忆卡片。')
               .fontSize(13).lineHeight(22).fontColor(MILO_COLORS.inkDim)
-          }.width('100%').alignItems(HorizontalAlign.Start).padding(18).borderRadius(16)
-            .backgroundColor('rgba(255,255,255,0.05)')
+          }.width('100%').alignItems(HorizontalAlign.Start).padding(20).borderRadius(24)
+            .backgroundColor(MILO_COLORS.glass).border({ width: 1, color: MILO_COLORS.glassBorder })
 
           Column({ space: 10 }) {
             Text('关于 MILO').fontSize(13).fontColor('#b9aefc')
@@ -309,8 +308,8 @@ export struct AccountScreen {
                 .color('#c8bcff').padding({ top: 6, bottom: 6 })
                 .accessibilityText(`APP 备案号 ${APP_FILING_NUMBER}，查看工信部备案信息`)
             }
-          }.width('100%').alignItems(HorizontalAlign.Start).padding(18).borderRadius(16)
-            .backgroundColor('rgba(255,255,255,0.05)')
+          }.width('100%').alignItems(HorizontalAlign.Start).padding(20).borderRadius(24)
+            .backgroundColor(MILO_COLORS.glass).border({ width: 1, color: MILO_COLORS.glassBorder })
         }.width('100%').padding({ bottom: 12 })
       }.layoutWeight(1).scrollBar(BarState.Off).width('100%')
       if (this.notice.length > 0) {
@@ -319,7 +318,7 @@ export struct AccountScreen {
       if (this.errorText.length > 0) {
         Text(this.errorText).fontSize(14).fontColor('#efb0b0')
       }
-      MiloPrimaryButton({ label: '退出登录', onTap: () => {
+      MiloGlassButton({ label: '退出登录', onTap: () => {
         this.getUIContext().showAlertDialog({
           title: '退出登录？', message: '本机回忆会保留，再次使用时需要登录。',
           primaryButton: { value: '取消', action: () => {} },
@@ -340,7 +339,8 @@ export struct AccountScreen {
         },
       })
         .enabled(!this.busy && !this.deletionPending)
-    }.width('100%').height('100%').padding({ left: 24, right: 24, top: 20, bottom: 32 })
+      }.width('100%').layoutWeight(1).padding({ left: 24, right: 24, top: 16 })
+    }.width('100%').height('100%').padding({ bottom: 28 })
     }
   }
 }

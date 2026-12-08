@@ -7,7 +7,8 @@ import {
   initialConversationState,
   type ConversationState,
 } from '../conversation/ConversationController';
-import { MiloBackNode, MiloPrimaryButton } from '../ui/MiloButtons';
+import { MiloPrimaryButton } from '../ui/MiloButtons';
+import { MiloScreenTitle, MiloTopBar } from '../ui/MiloChrome';
 import { AI_AVAILABLE } from '../../core/config/FeatureFlags';
 
 /** Web `cubic-bezier(0.22, 1, 0.36, 1)`. */
@@ -16,7 +17,6 @@ const MILO_EASE: ICurve = curves.cubicBezierCurve(0.22, 1, 0.36, 1);
 const INK: string = '#eae6ff';
 const INK_DIM: string = 'rgba(234,230,255,0.72)';
 const INK_FAINT: string = 'rgba(234,230,255,0.60)';
-const INK_INTERACTIVE: string = 'rgba(238,234,255,0.78)';
 const GLASS_BG: string = 'rgba(255,255,255,0.06)';
 const GLASS_BORDER: string = 'rgba(255,255,255,0.12)';
 const PAPER_TEXT: string = 'rgba(240,236,255,0.92)';
@@ -80,39 +80,10 @@ export struct DiaryScreen {
   build() {
     Scroll() {
       Column() {
-        Row() {
-          MiloBackNode({
-            onTap: () => this.onBack(),
-          })
-          Blank()
-          Text(this.draft.timeMark ?? '')
-            .fontSize(12)
-            .fontColor(INK_FAINT)
-            .letterSpacing(5)
-          Blank()
-            .width(68)
-        }
-        .width('100%')
-        .padding({ bottom: 14 })
+        MiloTopBar({ title: this.draft.timeMark ?? '', onBack: () => this.onBack() })
+        MiloScreenTitle({ title: '显影这段回忆', subtitle: '读一读，也可以改一改' })
 
         Column() {
-          Text('显影这段回忆')
-            .fontSize(27)
-            .fontFamily('serif')
-            .fontWeight(500)
-            .fontColor(INK)
-            .lineHeight(40)
-            .letterSpacing(1)
-          Text('读一读，也可以改一改')
-            .fontSize(14.5)
-            .fontColor(INK_DIM)
-            .lineHeight(28)
-            .margin({ top: 8 })
-        }
-        .width('100%')
-        .alignItems(HorizontalAlign.Center)
-        .margin({ top: 16, bottom: 20 })
-
         if (this.fallbackNotice().length > 0) {
           Text(this.fallbackNotice())
             .fontSize(12)
@@ -230,13 +201,16 @@ export struct DiaryScreen {
             this.onSave(this.diaryOn ? this.diary : undefined, this.diaryOn);
           },
         })
+        }
+        .width('100%')
+        .padding({ left: 24, right: 24, bottom: 28 })
+        .alignItems(HorizontalAlign.Start)
       }
       .width('100%')
-      .padding({ left: 24, right: 24, top: 20, bottom: 24 })
-      .alignItems(HorizontalAlign.Start)
     }
     .width('100%')
     .height('100%')
+    .align(Alignment.Top)
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.Spring)
     .transition(

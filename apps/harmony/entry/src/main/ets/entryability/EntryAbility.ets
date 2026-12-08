@@ -28,6 +28,20 @@ export default class EntryAbility extends UIAbility {
         return;
       }
       hilog.info(DOMAIN, 'testTag', 'Succeeded in loading the content.');
+      // The stage is always dark: match the window behind the system bars
+      // and switch their icons to light so they stay readable.
+      try {
+        const mainWindow = windowStage.getMainWindowSync();
+        mainWindow.setWindowBackgroundColor('#050608');
+        mainWindow.setWindowSystemBarProperties({
+          statusBarContentColor: '#ffffff',
+          navigationBarContentColor: '#ffffff',
+        }).catch(() => {
+          hilog.warn(DOMAIN, 'testTag', '%{public}s', 'System bar colors unavailable.');
+        });
+      } catch (err) {
+        hilog.warn(DOMAIN, 'testTag', 'Failed to style the window. Cause: %{public}s', JSON.stringify(err));
+      }
     });
   }
 

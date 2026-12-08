@@ -1,6 +1,8 @@
-import { type DiaryEntry } from '../../core/model/Domain';
+import { type DiaryEntry, type MoodId } from '../../core/model/Domain';
+import { MILO_COLORS, MILO_SPACING } from '../../core/theme/MiloTheme';
 import { moodWord } from '../conversation/FallbackGuide';
-import { MiloBackNode } from '../ui/MiloButtons';
+import { MoodPlanet } from '../mood/MoodPlanet';
+import { MiloScreenTitle, MiloTopBar } from '../ui/MiloChrome';
 
 function formatDate(ts: number): string {
   const d = new Date(ts);
@@ -36,6 +38,10 @@ function preview(entry: DiaryEntry): string {
   return text.length > 64 ? text.slice(0, 64) + '…' : text;
 }
 
+/**
+ * The memory corridor. Every saved entry is led by its own planet, so the
+ * list reads as a row of small worlds rather than a log of timestamps.
+ */
 @Component
 export struct TimelineScreen {
   @Prop entries: DiaryEntry[] = [];
@@ -44,84 +50,101 @@ export struct TimelineScreen {
 
   build() {
     Column() {
-      Row() {
-        MiloBackNode({
-          onTap: () => this.onBack(),
-        })
-        Blank()
-        Text('回忆长廊')
-          .fontColor('#c9befc')
-          .fontSize(13)
-        Blank()
-      }
-      .width('100%')
-      .padding({ left: 20, right: 16, top: 16, bottom: 8 })
+      MiloTopBar({ onBack: () => this.onBack() })
 
       if (this.entries.length === 0) {
         Column() {
+          MoodPlanet({ moodId: 'okay', planetSize: 104 })
+            .opacity(0.72)
           Text('这里还很安静')
-            .fontSize(22)
+            .fontSize(24)
             .fontFamily('serif')
             .fontWeight(FontWeight.Medium)
-            .fontColor('#ffffff')
+            .fontColor(MILO_COLORS.ink)
+            .margin({ top: 20 })
           Text('当你收藏了第一段感受，\n它就会在这里亮起来。')
-            .fontSize(13)
-            .lineHeight(23.4)
-            .fontColor('#8b87a6')
-            .margin({ top: 12 })
+            .fontSize(14)
+            .lineHeight(24)
+            .fontColor(MILO_COLORS.inkHint)
+            .margin({ top: 10 })
             .textAlign(TextAlign.Center)
         }
-        .margin({ top: 120 })
+        .width('100%')
+        .layoutWeight(1)
+        .justifyContent(FlexAlign.Center)
+        .padding({ bottom: 72 })
       } else {
-        List({ space: 10 }) {
+        MiloScreenTitle({ title: '回忆长廊', subtitle: `${this.entries.length} 段被收藏的感受` })
+
+        List({ space: 12 }) {
           ForEach(this.entries, (entry: DiaryEntry) => {
             ListItem() {
-              Column() {
-                Row({ space: 8 }) {
-                  Text('●')
-                    .fontColor('#8b7cf6')
-                    .fontSize(10)
-                  Text(formatDate(entry.createdAt))
-                    .fontColor('#8b87a6')
-                    .fontSize(12)
-                    .maxLines(1)
-                  Blank()
-                  Text(entry.kind === 'past' ? (entry.timeMark ?? '过去') : '此刻')
-                    .fontColor('#c9befc')
-                    .fontSize(11)
-                    .padding({ left: 6, right: 6, top: 2, bottom: 2 })
-                    .borderRadius(8)
-                    .backgroundColor('rgba(139,124,246,0.15)')
-                    .maxLines(1)
-                    .constraintSize({ maxWidth: 96 })
-                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+              Row({ space: 14 }) {
+                Stack() {
+                  if (entry.mood.emotionId !== undefined) {
+                    MoodPlanet({ moodId: entry.mood.emotionId as MoodId, planetSize: 56 })
+                  } else {
+                    Circle({ width: 40, height: 40 })
+                      .fill('rgba(139,124,246,0.28)')
+                  }
                 }
-                .width('100%')
-                .margin({ bottom: 10 })
-                Text(moodWord(entry.mood.valence, entry.mood.emotionId))
-                  .fontColor('#eae6ff').fontSize(15).fontWeight(FontWeight.Medium)
-                  .maxLines(1).margin({ bottom: 6 })
-                Text(preview(entry))
-                  .fontSize(14)
-                  .fontColor('#c9befc')
-                  .lineHeight(20)
-                  .maxLines(2)
-                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                .width(56)
+                .height(60)
+
+                Column() {
+                  Row({ space: 8 }) {
+                    Text(moodWord(entry.mood.valence, entry.mood.emotionId))
+                      .fontSize(17)
+                      .fontFamily('serif')
+                      .fontWeight(FontWeight.Medium)
+                      .fontColor(MILO_COLORS.inkSoft)
+                      .maxLines(1)
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
+                      .layoutWeight(1)
+                    Text(entry.kind === 'past' ? (entry.timeMark ?? '过去') : '此刻')
+                      .fontColor(MILO_COLORS.inkDim)
+                      .fontSize(11)
+                      .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+                      .borderRadius(10)
+                      .backgroundColor('rgba(139,124,246,0.16)')
+                      .maxLines(1)
+                      .constraintSize({ maxWidth: 104 })
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  }
+                  .width('100%')
+
+                  Text(preview(entry))
+                    .fontSize(14)
+                    .lineHeight(22)
+                    .fontColor('rgba(234,230,255,0.72)')
+                    .maxLines(2)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    .margin({ top: 6 })
+
+                  Text(formatDate(entry.createdAt))
+                    .fontSize(11)
+                    .fontColor(MILO_COLORS.inkHint)
+                    .maxLines(1)
+                    .margin({ top: 10 })
+                }
+                .layoutWeight(1)
+                .alignItems(HorizontalAlign.Start)
               }
               .width('100%')
-              .height(132)
-              .alignItems(HorizontalAlign.Start)
+              .alignItems(VerticalAlign.Center)
               .padding(16)
-              .borderRadius(12)
-              .backgroundColor('rgba(255,255,255,0.04)')
-              .border({ width: 1, color: 'rgba(255,255,255,0.08)' })
+              .borderRadius(22)
+              .backgroundColor(MILO_COLORS.glass)
+              .border({ width: 1, color: MILO_COLORS.glassBorder })
               .onClick(() => this.onOpen(entry.id))
             }
           }, (entry: DiaryEntry) => entry.id)
         }
         .layoutWeight(1)
         .width('100%')
-        .padding({ left: 20, right: 20, top: 8, bottom: 16 })
+        .scrollBar(BarState.Off)
+        .edgeEffect(EdgeEffect.Spring)
+        .padding({ left: MILO_SPACING.edge, right: MILO_SPACING.edge, bottom: 24 })
       }
     }
     .width('100%')

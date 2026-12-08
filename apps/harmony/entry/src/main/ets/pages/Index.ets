@@ -347,6 +347,7 @@ struct Index {
         })
       } else if (this.state.screen.name === 'classify') {
         ClassifyScreen({
+          mood: this.state.draft.mood,
           onNow: () => this.classify('now'),
           onPast: () => this.classify('past'),
           onBack: () => this.back(),

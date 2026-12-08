@@ -1,8 +1,9 @@
 import { ECHO_SELECTOR_MOODS, getMoodDescriptorWords, type MoodDefinition, type MoodId } from '../../core/model/Moods';
-import { MILO_COLORS, MILO_TYPOGRAPHY } from '../../core/theme/MiloTheme';
+import { MILO_COLORS, MILO_SPACING } from '../../core/theme/MiloTheme';
 import { MoodOrbitCarousel } from '../mood/MoodOrbitCarousel';
 import { MoodPlanet } from '../mood/MoodPlanet';
-import { MiloBackLink, MiloBackNode, MiloPrimaryButton, MILO_EASE } from '../ui/MiloButtons';
+import { MiloPrimaryButton, MILO_EASE } from '../ui/MiloButtons';
+import { MiloPill, MiloScreenTitle, MiloTopBar } from '../ui/MiloChrome';
 import { Haptics } from '../../core/system/Haptics';
 import { gestureLocalPoint } from '../mood/GesturePoint';
 
@@ -16,9 +17,12 @@ const MAX_PICKED_WORDS = 3;
 type HomeStep = 'feel' | 'word';
 
 /**
- * Web `Home.tsx` two-step selector, 1:1. Step one is the echo orbit carousel
- * with the「就是这种感觉」primary action; step two is the rotating word ring
- * where up to three descriptor labels can be collected before continuing.
+ * Two-step selector. Step one is the echo orbit carousel with the
+ *「就是这种感觉」primary action; step two is the rotating word ring where up
+ * to three descriptor labels can be collected (shown as removable pills)
+ * before continuing. The dial and ring themselves are the app's signature
+ * and are left exactly as designed; only the frame around them is laid out
+ * here.
  */
 @Component
 export struct HomeScreen {
@@ -125,34 +129,31 @@ export struct HomeScreen {
 
   build() {
     Column() {
-      Row() {
-        Text('MILO-米洛')
-          .fontSize(MILO_TYPOGRAPHY.eyebrowSize)
-          .fontColor(MILO_COLORS.inkHint)
-          .letterSpacing(5)
-        Blank()
-        MiloBackLink({
-          label: this.entryCount > 0 ? `回忆 · ${this.entryCount}` : '回忆',
-          onTap: () => this.onOpenTimeline(),
-        })
-        MiloBackLink({ label: '我的', onTap: () => this.onOpenAccount() })
-          .margin({ left: 16 })
-      }
-      .width('100%')
-      .padding({ left: 24, right: 24, top: 16, bottom: 8 })
-
       if (this.step === 'feel') {
-        Column() {
-          Text('此刻，你感受到的是？')
-            .fontSize(24)
+        Row({ space: 8 }) {
+          Text('MILO')
+            .fontSize(18)
+            .fontFamily('serif')
+            .fontWeight(FontWeight.Medium)
             .fontColor(MILO_COLORS.ink)
-            .margin({ top: 16, bottom: 4 })
-          Text('点选最贴近的一颗星，我们陪你继续')
-            .fontSize(MILO_TYPOGRAPHY.subtitleSize)
-            .fontColor(MILO_COLORS.inkHint)
+            .letterSpacing(5)
+          Blank()
+          MiloPill({
+            label: this.entryCount > 0 ? `回忆 · ${this.entryCount}` : '回忆',
+            onTap: () => this.onOpenTimeline(),
+          })
+          MiloPill({ label: '我的', onTap: () => this.onOpenAccount() })
         }
         .width('100%')
-        .alignItems(HorizontalAlign.Center)
+        .height(48)
+        .padding({ left: MILO_SPACING.edge, right: 20 })
+        .margin({ top: 8 })
+
+        MiloScreenTitle({
+          title: '此刻，你感受到的是？',
+          subtitle: '转动圆环，停在最贴近的那颗星',
+          centered: true,
+        })
 
         Blank()
         MoodOrbitCarousel({
@@ -165,38 +166,19 @@ export struct HomeScreen {
         })
         Blank()
 
-        Text(this.activeMood().labels[0])
-          .fontSize(22)
-          .fontFamily('serif')
-          .fontWeight(FontWeight.Medium)
-          .fontColor(MILO_COLORS.ink)
-          .margin({ bottom: 6 })
-        Text('沿圆环旋转，或点击任意情绪直接切换')
-          .fontSize(12)
-          .fontColor(MILO_COLORS.inkHint)
-          .margin({ bottom: 22 })
-
         MiloPrimaryButton({
           label: '就是这种感觉',
           onTap: () => this.goStep('word'),
         })
-          .margin({ left: 24, right: 24, bottom: 24 })
+          .margin({ left: MILO_SPACING.edge, right: MILO_SPACING.edge, bottom: 28 })
       } else {
-        Column() {
-          MiloBackNode({
-            onTap: () => this.goStep('feel'),
-          })
-            .alignSelf(ItemAlign.Start)
-            .margin({ left: 4, top: 4 })
-          Text('如果要给它一个名字')
-            .fontSize(22)
-            .fontFamily('serif')
-            .fontWeight(FontWeight.Medium)
-            .fontColor(MILO_COLORS.ink)
-            .margin({ top: 2 })
-        }
-        .width('100%')
-        .alignItems(HorizontalAlign.Center)
+        MiloTopBar({ title: this.activeMood().labels[0], onBack: () => this.goStep('feel') })
+
+        MiloScreenTitle({
+          title: '如果要给它一个名字',
+          subtitle: '转动词环，轻点收下，最多三个',
+          centered: true,
+        })
 
         Blank()
 
@@ -274,21 +256,22 @@ export struct HomeScreen {
             }),
         )
 
-        Text('旋转词环，轻点收下最贴切的词（最多 3 个）')
-          .fontSize(12)
-          .fontColor(MILO_COLORS.inkHint)
-          .margin({ top: 18 })
+        Blank()
 
-        Column() {
+        Row({ space: 8 }) {
           if (this.pickedWords.length > 0) {
-            Text(this.pickedWords.join(' · '))
-              .fontSize(15)
-              .fontColor('#c9befc')
+            ForEach(this.pickedWords, (word: string) => {
+              MiloPill({ label: word, tinted: true, onTap: () => this.toggleWord(word) })
+            }, (word: string) => word)
+          } else {
+            Text('感受不必都有名字，也可以直接继续')
+              .fontSize(13)
+              .fontColor(MILO_COLORS.inkHint)
           }
         }
-        .height(30)
+        .height(34)
         .justifyContent(FlexAlign.Center)
-        .margin({ top: 12, bottom: 14 })
+        .margin({ top: 8, bottom: 20 })
 
         MiloPrimaryButton({
           label: '继续',
@@ -299,12 +282,7 @@ export struct HomeScreen {
             this.onNext(this.activeMood().id, labels);
           },
         })
-          .margin({ left: 24, right: 24 })
-
-        Text('也可以不选任何词，感受不必都有名字')
-          .fontSize(12)
-          .fontColor(MILO_COLORS.inkHint)
-          .margin({ top: 12, bottom: 16 })
+          .margin({ left: MILO_SPACING.edge, right: MILO_SPACING.edge, bottom: 28 })
       }
     }
     .width('100%')

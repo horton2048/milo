@@ -1,11 +1,13 @@
 import { type MoodState } from '../../core/model/Domain';
-import { MILO_COLORS } from '../../core/theme/MiloTheme';
+import { MILO_COLORS, MILO_RADIUS, MILO_SPACING } from '../../core/theme/MiloTheme';
 import { MoodPlanet } from '../mood/MoodPlanet';
-import { MiloBackNode, MiloPrimaryButton } from '../ui/MiloButtons';
+import { MiloPrimaryButton } from '../ui/MiloButtons';
+import { MiloScreenTitle, MiloTopBar } from '../ui/MiloChrome';
 
 /**
- * Note input for the "now" branch. A planet echoes the picked mood; the note
- * is optional. Styling follows Web `NowNote.tsx`.
+ * Note input for the "now" branch. The picked planet leads the page, the
+ * chosen words sit under it, and the optional note follows. The content
+ * scrolls so the keyboard never pushes the save action off screen.
  */
 @Component
 export struct NowNoteScreen {
@@ -16,55 +18,51 @@ export struct NowNoteScreen {
 
   build() {
     Column() {
-      Row() {
-        MiloBackNode({
-          onTap: () => this.onBack(),
-        })
+      MiloTopBar({ onBack: () => this.onBack() })
+
+      Scroll() {
+        Column() {
+          if (this.mood.emotionId !== undefined) {
+            MoodPlanet({ moodId: this.mood.emotionId, planetSize: 132 })
+          }
+
+          MiloScreenTitle({
+            title: '记下此刻',
+            subtitle: this.mood.labels.length > 0 ? this.mood.labels.join(' · ') : '想写多少都可以',
+            centered: true,
+          })
+
+          TextArea({ placeholder: '此刻的感受…（选填）', text: this.note })
+            .onChange((value: string) => {
+              this.note = value;
+            })
+            .width('100%')
+            .height(148)
+            .padding(18)
+            .borderRadius(MILO_RADIUS.card)
+            .backgroundColor(MILO_COLORS.glass)
+            .border({ width: 1, color: MILO_COLORS.glassBorder })
+            .fontColor(MILO_COLORS.ink)
+            .fontSize(16)
+            .lineHeight(26)
+            .placeholderColor('rgba(234,230,255,0.45)')
+            .caretColor(MILO_COLORS.inkDim)
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Center)
+        .padding({ left: MILO_SPACING.edge, right: MILO_SPACING.edge, top: 4, bottom: 16 })
       }
+      .layoutWeight(1)
       .width('100%')
-      .padding({ left: 20, top: 16, bottom: 8 })
-
-      Column() {
-        Text('记下此刻')
-          .fontSize(24)
-          .fontFamily('serif')
-          .fontWeight(FontWeight.Medium)
-          .fontColor(MILO_COLORS.ink)
-        Text('想写多少都可以')
-          .fontSize(13)
-          .fontColor(MILO_COLORS.inkHint)
-          .margin({ top: 10 })
-      }
-      .width('100%')
-      .alignItems(HorizontalAlign.Center)
-      .margin({ top: 24, bottom: 28 })
-
-      if (this.mood.emotionId !== undefined) {
-        MoodPlanet({ moodId: this.mood.emotionId, planetSize: 120 })
-      }
-
-      TextArea({ placeholder: '此刻的感受…（选填）', text: this.note })
-        .onChange((value: string) => {
-          this.note = value;
-        })
-        .width('82%')
-        .height(120)
-        .margin({ top: 24 })
-        .padding(16)
-        .borderRadius(24)
-        .backgroundColor('rgba(255,255,255,0.05)')
-        .border({ width: 1, color: 'rgba(255,255,255,0.10)' })
-        .fontColor(MILO_COLORS.ink)
-        .fontSize(16)
-        .placeholderColor('rgba(234,230,255,0.45)')
-
-      Blank()
+      .align(Alignment.Top)
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.Spring)
 
       MiloPrimaryButton({
         label: '收藏这一刻',
         onTap: () => this.onSave(this.note.trim()),
       })
-        .margin({ left: 24, right: 24, bottom: 28 })
+        .margin({ left: MILO_SPACING.edge, right: MILO_SPACING.edge, top: 8, bottom: 28 })
     }
     .width('100%')
     .height('100%')

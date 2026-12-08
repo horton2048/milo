@@ -23,13 +23,13 @@ import {
   type CardArtworkImage,
 } from '../../core/system/CardArt';
 import { getMoodAsset, type MoodAssetSheetName } from '../../core/model/MoodAssets';
+import { MiloBackNode } from '../ui/MiloButtons';
 
 /** Web `cubic-bezier(0.22, 1, 0.36, 1)`. */
 const MILO_EASE: ICurve = curves.cubicBezierCurve(0.22, 1, 0.36, 1);
 
 const INK: string = '#eae6ff';
 const INK_FAINT: string = 'rgba(234,230,255,0.60)';
-const INK_INTERACTIVE: string = 'rgba(238,234,255,0.78)';
 // Security components force backgrounds below 10% opacity to fully opaque.
 const SAVE_BUTTON_BG: string = '#252237';
 
@@ -230,13 +230,11 @@ export struct CardScreen {
       Scroll() {
         Column() {
           Row() {
-            Text('← 完成')
-              .fontSize(14)
-              .fontColor(INK_INTERACTIVE)
-              .onClick(() => this.onDone())
+            MiloBackNode({ onTap: () => this.onDone() })
           }
           .width('100%')
           .padding({ bottom: 14 })
+          .margin({ left: -4, top: -7 })
 
           Column() {
             Text('MILO MEMORY')
